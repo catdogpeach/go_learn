@@ -3,13 +3,23 @@ package scanner
 import (
 	"fmt"
 	"net"
+	"sync"
 )
 
-func TCPScanner() {
-	_, err := net.Dial("tcp", "scanme.nmap.org:80")
-	if err != nil {
-		fmt.Println(err)
-	} else {
-		fmt.Println("connected to scanme.nmap.org")
+func TCPScan() {
+	var wg sync.WaitGroup
+	for i := 1; i <= 1024; i++ {
+		wg.Add(1)
+		go func(j int) {
+			defer wg.Done()
+			address := fmt.Sprintf("scanme.nmap.org:%d", j)
+			conn, err := net.Dial("tcp", address)
+			if err != nil {
+				fmt.Println(err)
+			}
+			defer conn.Close()
+			fmt.Printf("Connected to %d port", j)
+		}(i)
 	}
+	wg.Wait()
 }
